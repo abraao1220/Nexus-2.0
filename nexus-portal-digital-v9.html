@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS | Portal Digital</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: #0f172a;
+    --input: #070c18;
+    --text: #f1f5ff;
+    --muted: #94a3b8;
+    --border: #1e293b;
+    --accent: #00e5ff;
+    --danger: #ef4444;
+  }
+  body.light {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --input: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --accent: #0284c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { font-size: 20px; font-weight: bold; color: var(--accent); text-decoration: none; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  main { max-width: 1040px; margin: 20px auto; padding: 0 16px; }
+  section { margin-top: 26px; }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 10px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+  .stat { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .stat strong { display: block; font-size: 22px; color: var(--accent); }
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--input);
+    color: var(--text);
+    font-size: 14px;
+  }
+  textarea { min-height: 90px; }
+  button, .link-btn {
+    background: var(--accent);
+    color: #04101c;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  body.light button, body.light .link-btn { color: #ffffff; }
+  button.sec, .link-btn.sec { background: var(--border); color: var(--text); }
+  button.del { background: var(--danger); color: #ffffff; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  #status-bar {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .posts-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; background: var(--input); }
+  .velha-grid { display: grid; grid-template-columns: repeat(3, 68px); gap: 8px; margin: 12px 0; justify-content: center; }
+  .velha-grid button {
+    width: 68px; height: 68px; font-size: 24px;
+    background: var(--input); color: var(--accent); border: 1px solid var(--border);
+  }
+  .calc-screen { font-family: monospace; font-size: 20px; text-align: right; color: var(--accent); }
+  .calc-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99;
+  }
+  .overlay.open { display: flex; }
+  .modal-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+  }
+  .modal-card.narrow { max-width: 390px; }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="#inicio">NEXUS</a>
+  <nav>
+    <a href="#inicio">Inicio</a>
+    <a href="#publicar">Publicar</a>
+    <a href="#conteudos">Conteudos</a>
+    <a href="#jogos">Jogos</a>
+    <a href="#ferramentas">Ferramentas</a>
+    <span id="conta-ativa" style="font-size:13px;font-weight:bold;color:var(--accent);"></span>
+    <button type="button" id="btn-entrar-topo" onclick="abrirConta('login')">Entrar / Criar</button>
+    <button type="button" class="sec" id="btn-sair-topo" style="display:none;" onclick="sairConta()">Sair</button>
+    <button type="button" class="sec" onclick="trocarTema()">Tema</button>
+  </nav>
+</header>
+
+<main>
+  <section id="inicio">
+    <div class="box">
+      <h1>NEXUS | Portal Digital</h1>
+      <p style="color:var(--muted);margin-top:6px;">Publique textos, fotos e videos do YouTube, curta, comente, jogue e use ferramentas diretamente na pagina.</p>
+      <div class="row">
+        <a class="link-btn" href="#publicar">Nova publicacao</a>
+        <a class="link-btn sec" href="#conteudos">Ver conteudos</a>
+        <a class="link-btn sec" href="#jogos">Ir para jogos</a>
+      </div>
+      <div class="grid-3">
+        <div class="stat"><strong id="qtd-posts">0</strong><span>Publicacoes</span></div>
+        <div class="stat"><strong id="qtd-favs">0</strong><span>Favoritos</span></div>
+        <div class="stat"><strong id="qtd-likes">0</strong><span>Curtidas</span></div>
+      </div>
+      <div id="status-bar">Pronto. Use Entrar / Criar (admin / nexus123), os jogos ou a calculadora.</div>
+    </div>
+  </section>
+
+  <section id="publicar">
+    <h2>Publicar conteudo</h2>
+    <div class="box" id="painel-travado">
+      <p>Entre na sua conta local ou crie uma nova para publicar, editar ou excluir.</p>
+      <div class="row">
+        <button type="button" onclick="abrirConta('login')">Entrar</button>
+        <button type="button" class="sec" onclick="abrirConta('register')">Criar conta</button>
+      </div>
+    </div>
+
+    <div class="box" id="painel-editor" style="display:none;">
+      <h3 id="rotulo-editor">Nova publicacao</h3>
+      <input id="campo-titulo" placeholder="Titulo *">
+      <select id="campo-cat">
+        <option>Geral</option>
+        <option>Tecnologia</option>
+        <option>Jogos</option>
+        <option>Curiosidades</option>
+      </select>
+      <textarea id="campo-texto" placeholder="Texto da publicacao *"></textarea>
+      <input id="campo-img" placeholder="URL da imagem (https://...) ou escolha arquivo abaixo">
+      <div class="row">
+        <input type="file" id="campo-arquivo" accept="image/*" onchange="aoEscolherFoto(event)" style="max-width:260px;">
+        <button type="button" class="sec" onclick="limparFoto()">Limpar foto</button>
+      </div>
+      <img id="previa-foto" alt="Previa" style="display:none;max-width:220px;max-height:130px;margin-top:8px;border-radius:8px;">
+      <input id="campo-vid" placeholder="URL do video do YouTube (https://...)">
+      <div class="row">
+        <button type="button" onclick="salvarPublicacao()">Salvar</button>
+        <button type="button" class="sec" id="btn-cancelar-ed" style="display:none;" onclick="cancelarEdicao()">Cancelar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="conteudos">
+    <h2>Conteudos</h2>
+    <div class="box">
+      <div class="row">
+        <input id="filtro-busca" placeholder="Buscar..." oninput="desenharPosts()" style="flex:2;min-width:170px;">
+        <select id="filtro-cat" onchange="desenharPosts()" style="flex:1;min-width:130px;">
+          <option value="Todas">Todas</option>
+          <option>Geral</option>
+          <option>Tecnologia</option>
+          <option>Jogos</option>
+          <option>Curiosidades</option>
+        </select>
+        <label style="font-size:14px;"><input type="checkbox" id="filtro-fav" onchange="desenharPosts()"> So favoritos</label>
+        <button type="button" class="sec" onclick="reporExemplos()">Exemplos</button>
+        <button type="button" class="sec" onclick="baixarJson()">Exportar JSON</button>
+      </div>
+      <div class="posts-list" id="lista-cards"></div>
+    </div>
+  </section>
+
+  <section id="jogos">
+    <h2>Jogos</h2>
+    <div class="grid-2">
+      <div class="box">
+        <h3>Jogo da Velha</h3>
+        <p id="velha-estado" style="color:var(--accent);font-weight:bold;margin-top:6px;">Vez de: X</p>
+        <div class="velha-grid" id="velha-tabuleiro"></div>
+        <button type="button" class="sec" onclick="reiniciarVelha()">Nova partida</button>
+      </div>
+
+      <div class="box">
+        <h3>Adivinhe o Numero (1 a 100)</h3>
+        <input type="number" id="palpite-num" min="1" max="100" placeholder="Digite entre 1 e 100">
+        <div class="row">
+          <button type="button" onclick="tentarNumero()">Chutar</button>
+          <button type="button" class="sec" onclick="sortearNumero()">Novo numero</button>
+        </div>
+        <p id="dica-num" style="margin-top:10px;color:var(--accent);font-weight:bold;">Digite um numero e clique em Chutar.</p>
+        <p style="font-size:13px;color:var(--muted);">Tentativas: <span id="cont-num">0</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="ferramentas">
+    <h2>Ferramentas</h2>
+    <div class="grid-2">
+      <div class="box">
+        <h3>Calculadora</h3>
+        <input id="visor-calc" class="calc-screen" value="0" readonly>
+        <div class="calc-btns">
+          <button type="button" class="sec" onclick="calcZerar()">C</button>
+          <button type="button" class="sec" onclick="calcVoltar()">DEL</button>
+          <button type="button" class="sec" onclick="calcPor('/')">/</button>
+          <button type="button" class="sec" onclick="calcPor('*')">*</button>
+          <button type="button" class="sec" onclick="calcPor('7')">7</button>
+          <button type="button" class="sec" onclick="calcPor('8')">8</button>
+          <button type="button" class="sec" onclick="calcPor('9')">9</button>
+          <button type="button" class="sec" onclick="calcPor('-')">-</button>
+          <button type="button" class="sec" onclick="calcPor('4')">4</button>
+          <button type="button" class="sec" onclick="calcPor('5')">5</button>
+          <button type="button" class="sec" onclick="calcPor('6')">6</button>
+          <button type="button" class="sec" onclick="calcPor('+')">+</button>
+          <button type="button" class="sec" onclick="calcPor('1')">1</button>
+          <button type="button" class="sec" onclick="calcPor('2')">2</button>
+          <button type="button" class="sec" onclick="calcPor('3')">3</button>
+          <button type="button" onclick="calcIgual()">=</button>
+          <button type="button" class="sec" onclick="calcPor('0')">0</button>
+          <button type="button" class="sec" onclick="calcPor('.')">.</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>Gerador de Senhas</h3>
+        <input id="campo-senha" readonly placeholder="Clique em Gerar senha">
+        <div class="row">
+          <button type="button" onclick="criarSenha()">Gerar senha</button>
+          <button type="button" class="sec" onclick="copiarSenha()">Copiar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal Conta -->
+<div class="overlay" id="modal-conta" onclick="if(event.target===this) fecharConta()">
+  <div class="modal-card narrow">
+    <h3 id="titulo-conta">Entrar</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px;">Conta de teste: <b>admin</b> / <b>nexus123</b></p>
+    <input id="input-usuario" placeholder="Usuario">
+    <input id="input-senha" type="password" placeholder="Senha">
+    <div class="row">
+      <button type="button" id="btn-confirmar-conta" onclick="enviarConta()">Entrar</button>
+      <button type="button" class="sec" id="btn-alternar-conta" onclick="alternarConta()">Criar conta</button>
+      <button type="button" class="sec" onclick="fecharConta()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Artigo -->
+<div class="overlay" id="modal-artigo" onclick="if(event.target===this) fecharArtigo()">
+  <div class="modal-card">
+    <h3 id="art-titulo"></h3>
+    <p id="art-cat" style="font-size:12px;color:var(--muted);margin:6px 0;"></p>
+    <div id="art-midia"></div>
+    <p id="art-texto" style="white-space:pre-wrap;margin:12px 0;"></p>
+    <div class="row">
+      <button type="button" id="art-curtir" onclick="curtirArtigoAberto()">Curtir</button>
+      <button type="button" class="sec" id="art-fav" onclick="favArtigoAberto()">Favoritar</button>
+      <button type="button" class="sec" onclick="fecharArtigo()">Fechar</button>
+    </div>
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+      <h4>Comentarios</h4>
+      <input id="com-autor" placeholder="Seu nome (opcional)">
+      <div class="row">
+        <input id="com-mensagem" placeholder="Escreva um comentario..." style="flex:1;">
+        <button type="button" onclick="salvarComentario()">Comentar</button>
+      </div>
+      <div id="lista-comentarios" style="margin-top:10px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const estado = {
+    usuarios: [{ u: "admin", s: "nexus123" }],
+    sessao: "",
+    tema: "dark",
+    posts: null,
+    modoConta: "login",
+    indiceEdicao: null,
+    fotoAnexo: "",
+    artigoAberto: null,
+    velha: ["", "", "", "", "", "", "", "", ""],
+    jogador: "X",
+    jogoEncerrado: false,
+    alvoNumero: Math.floor(Math.random() * 100) + 1,
+    tentativasNum: 0,
+    expressao: ""
+  };
+
+  const INICIAIS = [
+    {
+      id: "p-1",
+      titulo: "Bem-vindo ao NEXUS",
+      cat: "Tecnologia",
+      texto: "Portal digital com publicacoes, fotos, videos do YouTube, curtidas, favoritos, comentarios, jogos, calculadora e gerador de senhas.",
+      img: "",
+      vid: "",
+      curtidas: 2,
+      fav: true,
+      comentarios: [{ autor: "Ana", texto: "Tudo funcionando!" }]
+    },
+    {
+      id: "p-2",
+      titulo: "Dicas de Jogos",
+      cat: "Jogos",
+      texto: "No Jogo da Velha, tente ocupar o centro ou um canto. No numero secreto de 1 a 100, comece testando 50.",
+      img: "",
+      vid: "",
+      curtidas: 1,
+      fav: false,
+      comentarios: []
+    }
+  ];
+
+  function lerStorage(chave) {
+    try { return window.localStorage.getItem(chave); } catch (e) { return null; }
+  }
+  function gravarStorage(chave, valor) {
+    try { window.localStorage.setItem(chave, valor); } catch (e) {}
+  }
+  function apagarStorage(chave) {
+    try { window.localStorage.removeItem(chave); } catch (e) {}
+  }
+
+  function definirStatus(texto) {
+    const el = document.getElementById("status-bar");
+    if (el) el.textContent = texto;
+  }
+
+  function obterUsuarios() {
+    const salvo = lerStorage("nexus_v9_users");
+    if (salvo) {
+      try {
+        const parsed = JSON.parse(salvo);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+    }
+    return estado.usuarios;
+  }
+
+  function salvarUsuarios(lista) {
+    estado.usuarios = lista;
+    gravarStorage("nexus_v9_users", JSON.stringify(lista));
+  }
+
+  function obterSessao() {
+    return lerStorage("nexus_v9_sess") || estado.sessao || "";
+  }
+
+  function definirSessao(nome) {
+    estado.sessao = nome || "";
+    if (nome) gravarStorage("nexus_v9_sess", nome);
+    else apagarStorage("nexus_v9_sess");
+  }
+
+  function obterPosts() {
+    const salvo = lerStorage("nexus_v9_posts");
+    if (salvo !== null) {
+      try {
+        const parsed = JSON.parse(salvo);
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+    }
+    if (estado.posts === null) {
+      estado.posts = INICIAIS.map(function (item) {
+        return {
+          id: item.id,
+          titulo: item.titulo,
+          cat: item.cat,
+          texto: item.texto,
+          img: item.img,
+          vid: item.vid,
+          curtidas: item.curtidas,
+          fav: item.fav,
+          comentarios: item.comentarios.slice()
+        };
+      });
+    }
+    return estado.posts;
+  }
+
+  function salvarPosts(lista) {
+    estado.posts = lista;
+    gravarStorage("nexus_v9_posts", JSON.stringify(lista));
+    atualizarContadores();
+  }
+
+  function atualizarContadores() {
+    const lista = obterPosts();
+    document.getElementById("qtd-posts").textContent = String(lista.length);
+    document.getElementById("qtd-favs").textContent = String(lista.filter(function (p) { return Boolean(p.fav); }).length);
+    document.getElementById("qtd-likes").textContent = String(lista.reduce(function (soma, p) { return soma + (Number(p.curtidas) || 0); }, 0));
+  }
+
+  function sincronizarConta() {
+    const atual = obterSessao();
+    document.getElementById("conta-ativa").textContent = atual ? "Conta: " + atual : "";
+    document.getElementById("btn-entrar-topo").style.display = atual ? "none" : "inline-block";
+    document.getElementById("btn-sair-topo").style.display = atual ? "inline-block" : "none";
+    document.getElementById("painel-travado").style.display = atual ? "none" : "block";
+    document.getElementById("painel-editor").style.display = atual ? "block" : "none";
+  }
+
+  function atualizarRotulosConta() {
+    const cadastro = estado.modoConta === "register";
+    document.getElementById("titulo-conta").textContent = cadastro ? "Criar conta local" : "Entrar";
+    document.getElementById("btn-confirmar-conta").textContent = cadastro ? "Cadastrar" : "Entrar";
+    document.getElementById("btn-alternar-conta").textContent = cadastro ? "Ja tenho conta" : "Criar conta";
+  }
+
+  window.abrirConta = function (modo) {
+    estado.modoConta = modo === "register" ? "register" : "login";
+    atualizarRotulosConta();
+    document.getElementById("input-usuario").value = "";
+    document.getElementById("input-senha").value = "";
+    document.getElementById("modal-conta").classList.add("open");
+  };
+
+  window.fecharConta = function () {
+    document.getElementById("modal-conta").classList.remove("open");
+  };
+
+  window.alternarConta = function () {
+    estado.modoConta = estado.modoConta === "login" ? "register" : "login";
+    atualizarRotulosConta();
+  };
+
+  window.enviarConta = function () {
+    const u = document.getElementById("input-usuario").value.trim();
+    const s = document.getElementById("input-senha").value;
+    if (!u || !s) {
+      definirStatus("Preencha usuario e senha.");
+      return;
+    }
+    const lista = obterUsuarios();
+    if (estado.modoConta === "login") {
+      const achado = lista.find(function (item) {
+        return item.u.toLowerCase() === u.toLowerCase() && item.s === s;
+      });
+      if (!achado) {
+        definirStatus("Usuario ou senha incorretos.");
+        return;
+      }
+      definirSessao(achado.u);
+      window.fecharConta();
+      sincronizarConta();
+      window.desenharPosts();
+      definirStatus("Entrou como " + achado.u + ".");
+    } else {
+      if (s.length < 4) {
+        definirStatus("A senha precisa ter pelo menos 4 caracteres.");
+        return;
+      }
+      const existe = lista.some(function (item) {
+        return item.u.toLowerCase() === u.toLowerCase();
+      });
+      if (existe) {
+        definirStatus("Esse usuario ja existe.");
+        return;
+      }
+      lista.push({ u: u, s: s });
+      salvarUsuarios(lista);
+      definirSessao(u);
+      window.fecharConta();
+      sincronizarConta();
+      window.desenharPosts();
+      definirStatus("Conta criada: " + u + ".");
+    }
+  };
+
+  window.sairConta = function () {
+    definirSessao("");
+    window.cancelarEdicao();
+    sincronizarConta();
+    window.desenharPosts();
+    definirStatus("Voce saiu da conta.");
+  };
+
+  window.trocarTema = function () {
+    const claro = document.body.classList.toggle("light");
+    estado.tema = claro ? "light" : "dark";
+    gravarStorage("nexus_v9_tema", estado.tema);
+  };
+
+  function aplicarTemaInicial() {
+    const salvo = lerStorage("nexus_v9_tema") || estado.tema;
+    document.body.classList.toggle("light", salvo === "light");
+  }
+
+  function urlHttps(valor) {
+    if (!valor) return "";
+    try {
+      const parsed = new URL(valor.trim());
+      return parsed.protocol === "https:" ? parsed.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function imagemValida(valor) {
+    if (!valor) return "";
+    if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(valor)) {
+      return valor;
+    }
+    return urlHttps(valor);
+  }
+
+  function atualizarPreviaFoto() {
+    const img = document.getElementById("previa-foto");
+    const fonte = estado.fotoAnexo || urlHttps(document.getElementById("campo-img").value);
+    if (fonte) {
+      img.src = fonte;
+      img.style.display = "block";
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+    }
+  }
+
+  window.aoEscolherFoto = function (ev) {
+    const arq = ev.target && ev.target.files && ev.target.files[0];
+    if (!arq || !arq.type.startsWith("image/")) return;
+    if (arq.size > 1200000) {
+      definirStatus("Escolha uma imagem de ate 1,2 MB.");
+      return;
+    }
+    const leitor = new FileReader();
+    leitor.onload = function () {
+      estado.fotoAnexo = String(leitor.result || "");
+      document.getElementById("campo-img").value = "";
+      atualizarPreviaFoto();
+    };
+    leitor.readAsDataURL(arq);
+  };
+
+  window.limparFoto = function () {
+    estado.fotoAnexo = "";
+    document.getElementById("campo-img").value = "";
+    document.getElementById("campo-arquivo").value = "";
+    atualizarPreviaFoto();
+  };
+
+  function limparEditor() {
+    document.getElementById("campo-titulo").value = "";
+    document.getElementById("campo-texto").value = "";
+    document.getElementById("campo-vid").value = "";
+    window.limparFoto();
+  }
+
+  window.cancelarEdicao = function () {
+    estado.indiceEdicao = null;
+    document.getElementById("rotulo-editor").textContent = "Nova publicacao";
+    document.getElementById("btn-cancelar-ed").style.display = "none";
+    limparEditor();
+  };
+
+  window.salvarPublicacao = function () {
+    if (!obterSessao()) {
+      window.abrirConta("login");
+      return;
+    }
+    const titulo = document.getElementById("campo-titulo").value.trim();
+    const texto = document.getElementById("campo-texto").value.trim();
+    const cat = document.getElementById("campo-cat").value;
+    const rawImg = document.getElementById("campo-img").value.trim();
+    const rawVid = document.getElementById("campo-vid").value.trim();
+
+    if (!titulo || !texto) {
+      definirStatus("Preencha titulo e texto.");
+      return;
+    }
+
+    let img = "";
+    if (estado.fotoAnexo) {
+      img = imagemValida(estado.fotoAnexo);
+    } else if (rawImg) {
+      img = urlHttps(rawImg);
+      if (!img) {
+        definirStatus("A URL da imagem deve comecar com https://");
+        return;
+      }
+    }
+
+    const vid = rawVid ? urlHttps(rawVid) : "";
+    if (rawVid && !vid) {
+      definirStatus("A URL do video deve comecar com https://");
+      return;
+    }
+
+    const lista = obterPosts();
+    if (estado.indiceEdicao !== null && lista[estado.indiceEdicao]) {
+      const alvo = lista[estado.indiceEdicao];
+      lista[estado.indiceEdicao] = {
+        id: alvo.id,
+        titulo: titulo,
+        cat: cat,
+        texto: texto,
+        img: img,
+        vid: vid,
+        curtidas: alvo.curtidas || 0,
+        fav: Boolean(alvo.fav),
+        comentarios: alvo.comentarios || []
+      };
+      salvarPosts(lista);
+      window.cancelarEdicao();
+      definirStatus("Publicacao atualizada.");
+    } else {
+      lista.unshift({
+        id: "post-" + String(Date.now()),
+        titulo: titulo,
+        cat: cat,
+        texto: texto,
+        img: img,
+        vid: vid,
+        curtidas: 0,
+        fav: false,
+        comentarios: []
+      });
+      salvarPosts(lista);
+      limparEditor();
+      definirStatus("Publicacao salva.");
+    }
+    window.desenharPosts();
+  };
+
+  function iniciarEdicao(idx) {
+    if (!obterSessao()) {
+      window.abrirConta("login");
+      return;
+    }
+    const post = obterPosts()[idx];
+    if (!post) return;
+    estado.indiceEdicao = idx;
+    document.getElementById("rotulo-editor").textContent = "Editar publicacao";
+    document.getElementById("campo-titulo").value = post.titulo;
+    document.getElementById("campo-cat").value = post.cat;
+    document.getElementById("campo-texto").value = post.texto;
+    if ((post.img || "").indexOf("data:image/") === 0) {
+      estado.fotoAnexo = post.img;
+      document.getElementById("campo-img").value = "";
+    } else {
+      estado.fotoAnexo = "";
+      document.getElementById("campo-img").value = post.img || "";
+    }
+    document.getElementById("campo-vid").value = post.vid || "";
+    document.getElementById("btn-cancelar-ed").style.display = "inline-block";
+    atualizarPreviaFoto();
+  }
+
+  function removerPost(idx) {
+    if (!obterSessao()) {
+      window.abrirConta("login");
+      return;
+    }
+    const lista = obterPosts();
+    lista.splice(idx, 1);
+    salvarPosts(lista);
+    window.desenharPosts();
+    definirStatus("Publicacao removida.");
+  }
+
+  function curtirPost(id) {
+    const lista = obterPosts();
+    const post = lista.find(function (p) { return p.id === id; });
+    if (!post) return;
+    post.curtidas = (Number(post.curtidas) || 0) + 1;
+    salvarPosts(lista);
+    window.desenharPosts();
+    if (estado.artigoAberto === id) desenharModalArtigo(post);
+  }
+
+  function favoritarPost(id) {
+    const lista = obterPosts();
+    const post = lista.find(function (p) { return p.id === id; });
+    if (!post) return;
+    post.fav = !post.fav;
+    salvarPosts(lista);
+    window.desenharPosts();
+    if (estado.artigoAberto === id) desenharModalArtigo(post);
+  }
+
+  window.reporExemplos = function () {
+    const lista = obterPosts();
+    const existentes = {};
+    lista.forEach(function (p) { existentes[p.id] = true; });
+    const novos = INICIAIS.filter(function (ex) { return !existentes[ex.id]; }).map(function (ex) {
+      return {
+        id: ex.id,
+        titulo: ex.titulo,
+        cat: ex.cat,
+        texto: ex.texto,
+        img: ex.img,
+        vid: ex.vid,
+        curtidas: ex.curtidas,
+        fav: ex.fav,
+        comentarios: ex.comentarios.slice()
+      };
+    });
+    salvarPosts(novos.concat(lista));
+    window.desenharPosts();
+    definirStatus("Exemplos carregados.");
+  };
+
+  window.baixarJson = function () {
+    try {
+      const blob = new Blob([JSON.stringify(obterPosts(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "nexus-conteudos.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      definirStatus("JSON exportado.");
+    } catch (e) {
+      definirStatus("Nao foi possivel exportar o JSON.");
+    }
+  };
+
+  window.desenharPosts = function () {
+    atualizarContadores();
+    const logado = Boolean(obterSessao());
+    const busca = document.getElementById("filtro-busca").value.trim().toLowerCase();
+    const cat = document.getElementById("filtro-cat").value;
+    const soFav = document.getElementById("filtro-fav").checked;
+    const destino = document.getElementById("lista-cards");
+    destino.innerHTML = "";
+
+    const filtrados = obterPosts().map(function (p, i) {
+      return { p: p, i: i };
+    }).filter(function (item) {
+      if (cat !== "Todas" && item.p.cat !== cat) return false;
+      if (soFav && !item.p.fav) return false;
+      if (busca && item.p.titulo.toLowerCase().indexOf(busca) === -1 && item.p.texto.toLowerCase().indexOf(busca) === -1) return false;
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      destino.innerHTML = "<p style='color:var(--muted)'>Nenhuma publicacao encontrada.</p>";
+      return;
+    }
+
+    filtrados.forEach(function (item) {
+      const p = item.p;
+      const idx = item.i;
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const tituloEl = document.createElement("h3");
+      tituloEl.textContent = p.titulo;
+      card.appendChild(tituloEl);
+
+      const catEl = document.createElement("small");
+      catEl.style.color = "var(--muted)";
+      catEl.textContent = p.cat;
+      card.appendChild(catEl);
+
+      const imgSegura = imagemValida(p.img);
+      if (imgSegura) {
+        const imgEl = document.createElement("img");
+        imgEl.src = imgSegura;
+        imgEl.alt = p.titulo;
+        card.appendChild(imgEl);
+      }
+
+      const textoEl = document.createElement("p");
+      textoEl.textContent = p.texto;
+      card.appendChild(textoEl);
+
+      const acoes = document.createElement("div");
+      acoes.className = "row";
+
+      const btnAbrir = document.createElement("button");
+      btnAbrir.type = "button";
+      btnAbrir.textContent = "Abrir";
+      btnAbrir.onclick = function () { abrirArtigo(p.id); };
+
+      const btnCurtir = document.createElement("button");
+      btnCurtir.type = "button";
+      btnCurtir.className = "sec";
+      btnCurtir.textContent = "Curtir (" + (Number(p.curtidas) || 0) + ")";
+      btnCurtir.onclick = function () { curtirPost(p.id); };
+
+      const btnFav = document.createElement("button");
+      btnFav.type = "button";
+      btnFav.className = "sec";
+      btnFav.textContent = p.fav ? "Favorito" : "Favoritar";
+      btnFav.onclick = function () { favoritarPost(p.id); };
+
+      acoes.appendChild(btnAbrir);
+      acoes.appendChild(btnCurtir);
+      acoes.appendChild(btnFav);
+
+      if (logado) {
+        const btnEd = document.createElement("button");
+        btnEd.type = "button";
+        btnEd.className = "sec";
+        btnEd.textContent = "Editar";
+        btnEd.onclick = function () { iniciarEdicao(idx); };
+
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "del";
+        btnDel.textContent = "Excluir";
+        btnDel.onclick = function () { removerPost(idx); };
+
+        acoes.appendChild(btnEd);
+        acoes.appendChild(btnDel);
+      }
+
+      card.appendChild(acoes);
+      destino.appendChild(card);
+    });
+  };
+
+  function youtubeEmbed(raw) {
+    const segura = urlHttps(raw);
+    if (!segura) return "";
+    try {
+      const u = new URL(segura);
+      let id = "";
+      if (u.hostname.indexOf("youtu.be") !== -1) id = u.pathname.slice(1).split("/")[0];
+      else if (u.hostname.indexOf("youtube.com") !== -1) id = u.searchParams.get("v") || "";
+      return /^[a-zA-Z0-9_-]{6,15}$/.test(id) ? "https://www.youtube.com/embed/" + id : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function abrirArtigo(id) {
+    const post = obterPosts().find(function (p) { return p.id === id; });
+    if (!post) return;
+    estado.artigoAberto = id;
+    desenharModalArtigo(post);
+    document.getElementById("modal-artigo").classList.add("open");
+  }
+
+  window.fecharArtigo = function () {
+    estado.artigoAberto = null;
+    document.getElementById("art-midia").innerHTML = "";
+    document.getElementById("modal-artigo").classList.remove("open");
+  };
+
+  function desenharModalArtigo(post) {
+    document.getElementById("art-titulo").textContent = post.titulo;
+    document.getElementById("art-cat").textContent = post.cat;
+    document.getElementById("art-texto").textContent = post.texto;
+    document.getElementById("art-curtir").textContent = "Curtir (" + (Number(post.curtidas) || 0) + ")";
+    document.getElementById("art-fav").textContent = post.fav ? "Favoritado" : "Favoritar";
+
+    const midia = document.getElementById("art-midia");
+    midia.innerHTML = "";
+    const imgSegura = imagemValida(post.img);
+    if (imgSegura) {
+      const im = document.createElement("img");
+      im.src = imgSegura;
+      im.alt = post.titulo;
+      im.style.cssText = "width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:8px;";
+      midia.appendChild(im);
+    }
+    const emb = youtubeEmbed(post.vid);
+    if (emb) {
+      const ifr = document.createElement("iframe");
+      ifr.src = emb;
+      ifr.style.cssText = "width:100%;height:260px;border:0;border-radius:8px;";
+      ifr.allowFullscreen = true;
+      midia.appendChild(ifr);
+    }
+
+    const listaCom = document.getElementById("lista-comentarios");
+    listaCom.innerHTML = "";
+    (post.comentarios || []).forEach(function (c) {
+      const item = document.createElement("div");
+      item.style.cssText = "padding:8px;border:1px solid var(--border);border-radius:8px;margin-top:6px;font-size:13px;";
+      item.textContent = (c.autor || "Visitante") + ": " + c.texto;
+      listaCom.appendChild(item);
+    });
+  }
+
+  window.curtirArtigoAberto = function () {
+    if (estado.artigoAberto) curtirPost(estado.artigoAberto);
+  };
+
+  window.favArtigoAberto = function () {
+    if (estado.artigoAberto) favoritarPost(estado.artigoAberto);
+  };
+
+  window.salvarComentario = function () {
+    if (!estado.artigoAberto) return;
+    const msg = document.getElementById("com-mensagem").value.trim();
+    const autor = document.getElementById("com-autor").value.trim() || obterSessao() || "Visitante";
+    if (!msg) return;
+    const lista = obterPosts();
+    const post = lista.find(function (p) { return p.id === estado.artigoAberto; });
+    if (!post) return;
+    post.comentarios = post.comentarios || [];
+    post.comentarios.push({ autor: autor, texto: msg });
+    salvarPosts(lista);
+    document.getElementById("com-mensagem").value = "";
+    desenharModalArtigo(post);
+  };
+
+  function desenharVelha() {
+    const tab = document.getElementById("velha-tabuleiro");
+    tab.innerHTML = "";
+    estado.velha.forEach(function (marca, i) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = marca;
+      btn.onclick = function () { jogarVelha(i); };
+      tab.appendChild(btn);
+    });
+  }
+
+  function jogarVelha(i) {
+    if (estado.jogoEncerrado || estado.velha[i]) return;
+    estado.velha[i] = estado.jogador;
+    const vitorias = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    const ganhou = vitorias.some(function (t) {
+      return estado.velha[t[0]] && estado.velha[t[0]] === estado.velha[t[1]] && estado.velha[t[0]] === estado.velha[t[2]];
+    });
+    const info = document.getElementById("velha-estado");
+    if (ganhou) {
+      info.textContent = "Vencedor: " + estado.jogador;
+      estado.jogoEncerrado = true;
+    } else if (estado.velha.every(Boolean)) {
+      info.textContent = "Empate!";
+      estado.jogoEncerrado = true;
+    } else {
+      estado.jogador = estado.jogador === "X" ? "O" : "X";
+      info.textContent = "Vez de: " + estado.jogador;
+    }
+    desenharVelha();
+  }
+
+  window.reiniciarVelha = function () {
+    estado.velha = ["", "", "", "", "", "", "", "", ""];
+    estado.jogador = "X";
+    estado.jogoEncerrado = false;
+    document.getElementById("velha-estado").textContent = "Vez de: X";
+    desenharVelha();
+  };
+
+  window.tentarNumero = function () {
+    const chute = parseInt(document.getElementById("palpite-num").value, 10);
+    const dica = document.getElementById("dica-num");
+    if (isNaN(chute) || chute < 1 || chute > 100) {
+      dica.textContent = "Digite um numero de 1 a 100.";
+      return;
+    }
+    estado.tentativasNum += 1;
+    document.getElementById("cont-num").textContent = String(estado.tentativasNum);
+    if (chute === estado.alvoNumero) {
+      dica.textContent = "Acertou! O numero era " + String(estado.alvoNumero) + ".";
+    } else if (chute < estado.alvoNumero) {
+      dica.textContent = "O numero secreto e MAIOR que " + String(chute) + ".";
+    } else {
+      dica.textContent = "O numero secreto e MENOR que " + String(chute) + ".";
+    }
+    document.getElementById("palpite-num").value = "";
+  };
+
+  window.sortearNumero = function () {
+    estado.alvoNumero = Math.floor(Math.random() * 100) + 1;
+    estado.tentativasNum = 0;
+    document.getElementById("cont-num").textContent = "0";
+    document.getElementById("dica-num").textContent = "Novo numero sorteado.";
+  };
+
+  function avaliarContaSimples(exp) {
+    const limpa = exp.replace(/\s+/g, "");
+    if (!limpa || !/^[0-9+\-*/.()]+$/.test(limpa)) {
+      throw new Error("Expressao invalida");
+    }
+    const tokens = limpa.match(/(\d+(?:\.\d+)?|[+\-*/()])/g);
+    if (!tokens || tokens.join("") !== limpa) {
+      throw new Error("Token invalido");
+    }
+    let pos = 0;
+    function parseExpr() {
+      let val = parseTerm();
+      while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
+        const op = tokens[pos++];
+        const rhs = parseTerm();
+        val = op === "+" ? val + rhs : val - rhs;
+      }
+      return val;
+    }
+    function parseTerm() {
+      let val = parseFactor();
+      while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
+        const op = tokens[pos++];
+        const rhs = parseFactor();
+        if (op === "/") {
+          if (rhs === 0) throw new Error("Divisao por zero");
+          val = val / rhs;
+        } else {
+          val = val * rhs;
+        }
+      }
+      return val;
+    }
+    function parseFactor() {
+      const tok = tokens[pos];
+      if (tok === "+") { pos++; return parseFactor(); }
+      if (tok === "-") { pos++; return -parseFactor(); }
+      if (tok === "(") {
+        pos++;
+        const inside = parseExpr();
+        if (tokens[pos] !== ")") throw new Error("Parentese aberto");
+        pos++;
+        return inside;
+      }
+      if (/^\d+(?:\.\d+)?$/.test(tok)) {
+        pos++;
+        return parseFloat(tok);
+      }
+      throw new Error("Numero esperado");
+    }
+    const resultado = parseExpr();
+    if (pos !== tokens.length || !Number.isFinite(resultado)) {
+      throw new Error("Erro no calculo");
+    }
+    return resultado;
+  }
+
+  window.calcPor = function (simbolo) {
+    estado.expressao += simbolo;
+    document.getElementById("visor-calc").value = estado.expressao;
+  };
+
+  window.calcZerar = function () {
+    estado.expressao = "";
+    document.getElementById("visor-calc").value = "0";
+  };
+
+  window.calcVoltar = function () {
+    estado.expressao = estado.expressao.slice(0, -1);
+    document.getElementById("visor-calc").value = estado.expressao || "0";
+  };
+
+  window.calcIgual = function () {
+    if (!estado.expressao) return;
+    try {
+      const res = avaliarContaSimples(estado.expressao);
+      estado.expressao = String(Number(res.toFixed(8)));
+      document.getElementById("visor-calc").value = estado.expressao;
+    } catch (e) {
+      document.getElementById("visor-calc").value = "Erro";
+      estado.expressao = "";
+    }
+  };
+
+  window.criarSenha = function () {
+    const alfabeto = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%&*";
+    let senha = "";
+    for (let i = 0; i < 14; i++) {
+      senha += alfabeto.charAt(Math.floor(Math.random() * alfabeto.length));
+    }
+    document.getElementById("campo-senha").value = senha;
+  };
+
+  window.copiarSenha = function () {
+    const campo = document.getElementById("campo-senha");
+    if (!campo.value) return;
+    campo.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(campo.value).catch(function () {});
+      }
+      document.execCommand("copy");
+      definirStatus("Senha copiada.");
+    } catch (e) {
+      definirStatus("Nao foi possivel copiar.");
+    }
+  };
+
+  aplicarTemaInicial();
+  sincronizarConta();
+  window.desenharPosts();
+  desenharVelha();
+  window.criarSenha();
+})();
+</script>
+</body>
+</html>
